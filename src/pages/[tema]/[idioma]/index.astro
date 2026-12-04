@@ -1,0 +1,17 @@
+---
+/* Una página por tema × idioma, prerenderada: /original/es/, /estudio/fr/… */
+import Original from "../../../temas/original/Original.astro";
+import Laboratorio from "../../../temas/laboratorio/Laboratorio.astro";
+import Estudio from "../../../temas/estudio/Estudio.astro";
+import { IDIOMAS, type Idioma } from "../../../i18n/idiomas";
+import { LISTA_TEMAS, rutaTema, type Tema } from "../../../i18n/temas";
+
+export function getStaticPaths() {
+  return LISTA_TEMAS.flatMap((tema) => IDIOMAS.map((idioma) => ({ params: { tema, idioma } })));
+}
+const { tema, idioma } = Astro.params as { tema: Tema; idioma: Idioma };
+const rutas = Object.fromEntries(IDIOMAS.map((x) => [x, rutaTema(tema, x)])) as Record<Idioma, string>;
+const COMPONENTES = { original: Original, laboratorio: Laboratorio, estudio: Estudio };
+const Componente = COMPONENTES[tema];
+---
+<Componente l={idioma} rutas={rutas} />

@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import { raiz } from "../i18n/temas";
+const rutas = { es: raiz(), en: raiz(), fr: raiz() };
+---
+<Base l="es" rutas={rutas} titulo="Página no encontrada · DCLab" esquema={false} alternos={false}>
+  <section class="seccion">
+    <div class="contenedor" style="display:flex;flex-direction:column;gap:1.25rem;align-items:flex-start">
+      <p class="eyebrow">404</p>
+      <h1 class="titulo-xl">Esta página no existe<span class="punto" aria-hidden="true"></span></h1>
+      <p class="lead" lang="en">This page doesn’t exist. · <span lang="fr">Cette page n’existe pas.</span></p>
+      <a class="boton boton--cta" href={raiz()}>Ir al inicio · Home · Accueil</a>
+    </div>
+  </section>
+</Base>

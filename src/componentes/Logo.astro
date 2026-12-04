@@ -1,0 +1,17 @@
+---
+/* Logotipo DC.Lab reconstruido con texto (pendiente: versión SVG oficial).
+   Hereda color: «DC» en peso fuerte, cuadro rosa, «Lab» en peso ligero. */
+interface Props { class?: string }
+const { class: clase = "", ...resto } = Astro.props;
+---
+<span class:list={["logo", clase]} aria-hidden="true" {...resto}><b>DC</b><i></i>Lab</span>
+
+<style>
+  .logo {
+    display: inline-flex; align-items: baseline;
+    font-size: 1.6rem; line-height: 1; letter-spacing: -0.04em;
+    color: var(--color-titulo); font-weight: 400;
+  }
+  .logo b { font-weight: 800; }
+  .logo i { width: .26em; height: .26em; margin: 0 .1em 0 .04em; background: var(--color-punto); }
+</style>

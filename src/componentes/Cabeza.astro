@@ -1,0 +1,80 @@
+---
+/* <head> con SEO completo: título y descripción por idioma, canonical,
+   hreflang (incluye x-default), Open Graph, Twitter, JSON-LD,
+   theme-color por modo y script anti-parpadeo de modo. */
+import { IDIOMAS, IDIOMA_BASE, NOMBRE_IDIOMA, type Idioma } from "../i18n/idiomas";
+import { useT } from "../i18n/ui";
+import { jsonLd } from "../i18n/jsonld";
+import { raiz } from "../i18n/temas";
+
+interface Props {
+  l: Idioma;
+  /** Ruta de esta página en cada idioma */
+  rutas: Record<Idioma, string>;
+  titulo?: string;
+  descripcion?: string;
+  indexar?: boolean;
+  faq?: boolean;
+  planes?: boolean;
+  esquema?: boolean;
+  /** hreflang entre idiomas (falso en páginas de un solo idioma) */
+  alternos?: boolean;
+}
+const { l, rutas, titulo, descripcion, indexar = false, faq = false, planes = false, esquema = true, alternos = true } = Astro.props;
+const t = useT(l);
+const sitio = new URL(raiz(), Astro.site).href;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const url = abs(rutas[l]);
+const tit = titulo ?? t("seo.titulo");
+const desc = descripcion ?? t("seo.descripcion");
+const og = abs(raiz(`og/${l}.png`));
+const datos = esquema ? JSON.stringify(jsonLd({ l, url, sitio, faq, planes })).replace(/</g, "\\u003c") : null;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{tit}</title>
+<meta name="description" content={desc} />
+<meta name="robots" content={indexar ? "index, follow, max-image-preview:large" : "noindex, nofollow"} />
+<link rel="canonical" href={url} />
+{alternos && IDIOMAS.map((x) => <link rel="alternate" hreflang={x} href={abs(rutas[x])} />)}
+{alternos && <link rel="alternate" hreflang="x-default" href={abs(rutas[IDIOMA_BASE])} />}
+
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#FCF5EF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0A090E" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href={raiz("favicon.svg")} type="image/svg+xml" />
+<link rel="icon" href={raiz("favicon.ico")} sizes="32x32" />
+<link rel="apple-touch-icon" href={raiz("apple-touch-icon.png")} />
+<link rel="manifest" href={raiz("manifest.webmanifest")} />
+<link rel="sitemap" href={raiz("sitemap-index.xml")} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="DCLab" />
+<meta property="og:title" content={tit} />
+<meta property="og:description" content={desc} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content={NOMBRE_IDIOMA[l].og} />
+{alternos && IDIOMAS.filter((x) => x !== l).map((x) => <meta property="og:locale:alternate" content={NOMBRE_IDIOMA[x].og} />)}
+<meta property="og:image" content={og} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={tit} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={tit} />
+<meta name="twitter:description" content={desc} />
+<meta name="twitter:image" content={og} />
+
+{datos && <script type="application/ld+json" set:html={datos} />}
+
+<!-- Modo antes de pintar: ?modo= > guardado > preferencia del sistema. Sin parpadeo. -->
+<script is:inline>
+  (function () {
+    var r = document.documentElement, m;
+    r.classList.add("js");
+    var q = /[?&]modo=(claro|oscuro|contraste)/.exec(location.search);
+    try { m = q ? q[1] : localStorage.getItem("dc.modo"); } catch (e) {}
+    if (!m) m = matchMedia("(prefers-contrast: more)").matches ? "contraste"
+      : matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    r.dataset.modo = m;
+  })();
+</script>

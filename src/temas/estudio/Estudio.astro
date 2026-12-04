@@ -1,0 +1,465 @@
+---
+/* ============================================================
+   TEMA 3 · ESTUDIO
+   Expansión editorial y comercial. Además de lo que pide el
+   documento, presenta lo que DC.Lab vende a sus clientes:
+   planes web, contenido con IA (videos, presentadores, foto,
+   redes, asistentes, app, pauta) y un cotizador.
+   El propio sitio funciona como muestra: 3 idiomas, 3 modos,
+   SEO técnico y accesibilidad.
+   ============================================================ */
+import Base from "../../layouts/Base.astro";
+import Cabecera from "../../componentes/Cabecera.astro";
+import PieCompleto from "../../componentes/PieCompleto.astro";
+import Dato from "../../componentes/Dato.astro";
+import Icono from "../../componentes/Icono.astro";
+import { PILARES, SERVICIOS, INDUSTRIAS, PASOS, PLANES, EXTRAS, MUESTRAS_VIDEO } from "../../i18n/contenido";
+import { DATOS, PRECIOS } from "../../i18n/datos";
+import { tr, type Idioma } from "../../i18n/idiomas";
+import { useT, type ClaveUI } from "../../i18n/ui";
+
+interface Props { l: Idioma; rutas: Record<Idioma, string> }
+const { l, rutas } = Astro.props;
+const t = useT(l);
+const dos = (n: number) => String(n + 1).padStart(2, "0");
+const agenda = DATOS.agenda.valor ?? "#contacto";
+const moneda = DATOS.moneda.valor;
+const fmt = (n: number | null) =>
+  n == null || !moneda ? null : new Intl.NumberFormat(l, { style: "currency", currency: moneda, maximumFractionDigits: 0 }).format(n);
+const enlaces: { href: string; clave: ClaveUI }[] = [
+  { href: "#servicios", clave: "nav.servicios" },
+  { href: "#planes", clave: "nav.planes" },
+  { href: "#ia", clave: "nav.ia" },
+  { href: "#industrias", clave: "nav.industrias" },
+  { href: "#contacto", clave: "nav.contacto" },
+];
+/* Lo que el propio sitio demuestra (se muestra junto a los planes) */
+const MUESTRA: Record<Idioma, string[]> = {
+  es: ["3 idiomas, cada uno con su propia URL para Google", "Modo claro, oscuro y alto contraste", "Accesible con teclado y lector de pantalla (WCAG 2.2 AA)", "Datos estructurados para buscadores", "Carga casi instantánea: casi sin JavaScript"],
+  en: ["3 languages, each with its own URL for Google", "Light, dark and high-contrast modes", "Keyboard and screen-reader accessible (WCAG 2.2 AA)", "Structured data for search engines", "Near-instant loading: almost no JavaScript"],
+  fr: ["3 langues, chacune avec son URL pour Google", "Modes clair, sombre et contraste élevé", "Accessible au clavier et aux lecteurs d’écran (WCAG 2.2 AA)", "Données structurées pour les moteurs de recherche", "Chargement quasi instantané : presque sans JavaScript"],
+};
+const MUESTRA_TITULO: Record<Idioma, string> = { es: "Este sitio es la muestra", en: "This site is the sample", fr: "Ce site est l’exemple" };
+---
+<Base l={l} rutas={rutas} tema="estudio" planes>
+  <Cabecera slot="cabecera" l={l} rutas={rutas} variante="estudio" fija enlaces={enlaces} />
+
+  <!-- Héroe -->
+  <section class="hero zona-banda" id="inicio" aria-labelledby="hero-titulo">
+    <div class="contenedor">
+      <p class="eyebrow">{t("hero.eyebrow")}</p>
+      <h1 id="hero-titulo" class="hero__titulo">{t("hero.titulo")}<span class="punto" aria-hidden="true"></span></h1>
+      <div class="hero__pie">
+        <p class="hero__lead">{t("hero.texto")}</p>
+        <div class="botones">
+          <a class="boton boton--cta" href={agenda}>{t("cta.estrategica")}<Icono nombre="flecha" /></a>
+          <a class="boton boton--sec" href="#planes">{t("nav.planes")}</a>
+        </div>
+      </div>
+    </div>
+    <div class="cinta" data-cinta>
+      <button type="button" class="cinta__pausa solo-js-grid" aria-pressed="false" data-cinta-pausa>
+        <span class="sr-only">{t("ui.pausa")}</span><span aria-hidden="true" class="cinta__icono"></span>
+      </button>
+      <ul class="cinta__pista" role="list" aria-label={t("hero.tarjeta")}>
+        {[0, 1].map((r) => PILARES.map((p) => <li aria-hidden={r ? "true" : undefined}>{tr(p, l)}</li>))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Servicios -->
+  <section class="seccion" id="servicios" aria-labelledby="serv-titulo">
+    <div class="contenedor">
+      <div class="cabeza-seccion">
+        <p class="eyebrow">{t("serv.eyebrow")}</p>
+        <h2 id="serv-titulo" class="titulo-l">{t("serv.titulo")}</h2>
+      </div>
+      <ol class="indice" role="list">
+        {SERVICIOS.map((s, i) => (
+          <li class="indice__fila" data-aparecer>
+            <span class="indice__n" aria-hidden="true">{dos(i)}</span>
+            <h3>{tr(s.nombre, l)}</h3>
+            <p>{tr(s.desc, l)}</p>
+            <ul role="list" class="indice__tags" aria-label={t("serv.incluye")}>{s.incluye[l].map((x) => <li>{x}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Planes -->
+  <section class="seccion planes" id="planes" aria-labelledby="planes-titulo">
+    <div class="contenedor">
+      <div class="cabeza-seccion">
+        <p class="eyebrow">{t("est.planes.eyebrow")}</p>
+        <h2 id="planes-titulo" class="titulo-l">{t("est.planes.titulo")}</h2>
+        <p class="lead">{t("est.planes.texto")}</p>
+      </div>
+      <ul class="planes__lista" role="list">
+        {PLANES.map((p, i) => (
+          <li class:list={["plan", { "plan--destacado zona-banda": p.destacado }]} data-aparecer style={`--i:${i}`}>
+            {p.destacado && <p class="plan__sello">{t("est.recomendado")}</p>}
+            <h3 class="plan__nombre">{tr(p.nombre, l)}</h3>
+            <p class="plan__para">{tr(p.para, l)}</p>
+            <dl class="plan__precio">
+              <div><dt>{t("est.inicial")}</dt><dd>{fmt(PRECIOS[p.id].inicial) ?? <span class="pendiente">{t("est.porcotizar")}</span>}</dd></div>
+              <div><dt>{t("est.mensual")}</dt><dd>{fmt(PRECIOS[p.id].mensual) ?? <span class="pendiente">{t("est.porcotizar")}</span>}</dd></div>
+            </dl>
+            <ul role="list" class="plan__incluye">{p.incluye[l].map((x) => <li><Icono nombre="check" />{x}</li>)}</ul>
+            <a class:list={["boton", p.destacado ? "boton--cta" : "boton--sec"]} href="#cotizador" data-elegir-plan={p.id}>
+              {t("est.elegir")} {tr(p.nombre, l)}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <aside class="muestra" aria-labelledby="muestra-titulo">
+        <h3 id="muestra-titulo">{MUESTRA_TITULO[l]}<span class="punto" aria-hidden="true"></span></h3>
+        <ul role="list">{MUESTRA[l].map((x) => <li><Icono nombre="check" />{x}</li>)}</ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Contenido con IA -->
+  <section class="seccion zona-invertida ia" id="ia" aria-labelledby="ia-titulo">
+    <div class="contenedor">
+      <div class="cabeza-seccion">
+        <p class="eyebrow">{t("est.ia.eyebrow")}</p>
+        <h2 id="ia-titulo" class="titulo-l">{t("est.ia.titulo")}</h2>
+        <p class="lead">{t("est.ia.texto")}</p>
+      </div>
+
+      <h3 class="ia__sub">{t("est.muestras")}</h3>
+      <ul class="videos" role="list">
+        {MUESTRAS_VIDEO.map((v, i) => (
+          <li class="video" style={`--i:${i}`} data-aparecer>
+            <button type="button" class="video__marco" data-formato={v.formato} data-demo={t("est.muestra.pendiente")}>
+              <span class="video__play"><Icono nombre="reproducir" /></span>
+              <span class="sr-only">{t("est.muestra.ver")}: {tr(v.tipo, l)}</span>
+            </button>
+            <p class="video__pie"><span>{tr(v.tipo, l)}</span><span class="video__fmt">{v.formato}</span></p>
+            <p class="video__pend"><span class="pendiente">{t("est.muestra.pendiente")}</span></p>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="extras" role="list">
+        {EXTRAS.map((x, i) => (
+          <li class="extra" data-aparecer style={`--i:${i % 3}`}>
+            <div class="extra__cabeza">
+              <Icono nombre={x.icono} />
+              {x.ia && <span class="extra__ia">{t("est.ia.etiqueta")}</span>}
+            </div>
+            <h3>{tr(x.nombre, l)}</h3>
+            <p>{tr(x.desc, l)}</p>
+            <p class="extra__precio">{fmt(PRECIOS[x.id].inicial ?? PRECIOS[x.id].mensual) ?? <span class="pendiente">{t("est.porcotizar")}</span>} <span>{tr(x.unidad, l)}</span></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Cotizador -->
+  <section class="seccion cotizador" id="cotizador" aria-labelledby="cot-titulo">
+    <div class="contenedor">
+      <div class="cabeza-seccion">
+        <p class="eyebrow">{t("est.cot.eyebrow")}</p>
+        <h2 id="cot-titulo" class="titulo-l">{t("est.cot.titulo")}</h2>
+      </div>
+      <form class="cot" data-cotizador data-moneda={moneda ?? ""} data-l={l}
+        data-porcotizar={t("est.cot.porcotizar")} data-correo={DATOS.correo.valor ?? ""}
+        data-asunto={t("est.cot.solicitar")} data-demo-msg={t("form.ok")}>
+        <div class="cot__opciones">
+          <fieldset>
+            <legend>{t("est.cot.plan")}</legend>
+            <div class="cot__grupo">
+              {PLANES.map((p, i) => (
+                <label class="cot__op">
+                  <input type="radio" name="plan" value={p.id} checked={i === 1}
+                    data-nombre={tr(p.nombre, l)} data-inicial={PRECIOS[p.id].inicial ?? ""} data-mensual={PRECIOS[p.id].mensual ?? ""} />
+                  <span><b>{tr(p.nombre, l)}</b><small>{tr(p.para, l)}</small></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{t("est.cot.extras")}</legend>
+            <div class="cot__grupo cot__grupo--extras">
+              {EXTRAS.map((x) => (
+                <label class="cot__op">
+                  <input type="checkbox" name="extra" value={x.id}
+                    data-nombre={tr(x.nombre, l)} data-inicial={PRECIOS[x.id].inicial ?? ""} data-mensual={PRECIOS[x.id].mensual ?? ""} />
+                  <span><b>{tr(x.nombre, l)}</b><small>{tr(x.unidad, l)}</small></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <aside class="cot__resumen zona-banda" aria-labelledby="cot-resumen-titulo">
+          <h3 id="cot-resumen-titulo">{t("est.cot.resumen")}</h3>
+          <ul role="list" data-cot-lista aria-live="polite"></ul>
+          <dl class="cot__totales">
+            <div><dt>{t("est.cot.total.inicial")}</dt><dd data-cot-inicial><span class="pendiente">{t("est.cot.porcotizar")}</span></dd></div>
+            <div><dt>{t("est.cot.total.mensual")}</dt><dd data-cot-mensual><span class="pendiente">{t("est.cot.porcotizar")}</span></dd></div>
+          </dl>
+          <p class="cot__nota">{t("est.cot.nota")}</p>
+          <button class="boton boton--cta" type="submit">{t("est.cot.solicitar")}<Icono nombre="flecha" /></button>
+        </aside>
+      </form>
+    </div>
+  </section>
+
+  <!-- Industrias -->
+  <section class="seccion zona-invertida industrias" id="industrias" aria-labelledby="ind-titulo">
+    <div class="contenedor">
+      <div class="cabeza-seccion">
+        <p class="eyebrow">{t("ind.eyebrow")}</p>
+        <h2 id="ind-titulo" class="titulo-l">{t("ind.titulo")}</h2>
+        <p class="lead">{t("ind.texto")} <Dato clave="regiones" l={l} />.</p>
+      </div>
+      <ul class="nube" role="list">
+        {INDUSTRIAS.map((x) => <li>{tr(x.nombre, l)}</li>)}
+        <li class="nube__mas">{t("ind.mas")}</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Cómo trabajamos -->
+  <section class="seccion" id="como-trabajamos" aria-labelledby="proc-titulo">
+    <div class="contenedor">
+      <div class="cabeza-seccion">
+        <p class="eyebrow">{t("proc.eyebrow")}</p>
+        <h2 id="proc-titulo" class="titulo-l">{t("proc.titulo")}</h2>
+      </div>
+      <ol class="pasos" role="list">
+        {PASOS.map((p, i) => (
+          <li data-aparecer style={`--i:${i}`}>
+            <span class="pasos__n" aria-hidden="true">{dos(i)}</span>
+            <h3>{tr(p.nombre, l)}</h3>
+            <p>{tr(p.desc, l)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="cierre zona-banda" id="contacto" aria-labelledby="cierre-titulo">
+    <div class="contenedor">
+      <h2 id="cierre-titulo"><span class="cierre__pre">{t("cierre.titulo")}</span>{t("cierre.hablemos")}<span class="punto" aria-hidden="true"></span></h2>
+      <div class="cierre__acciones">
+        <a class="boton boton--cta" href={agenda}><Icono nombre="calendario" />{t("cta.estrategica")}</a>
+        <p><Icono nombre="correo" /><Dato clave="correo" l={l} enlace /></p>
+        <p><Icono nombre="telefono" /><Dato clave="telefono" l={l} enlace /></p>
+      </div>
+    </div>
+  </section>
+
+  <PieCompleto slot="pie" l={l} rutas={rutas} enlaces={enlaces} />
+</Base>
+
+<script>
+  import { avisar } from "../../scripts/sitio";
+
+  /* Cinta: pausa accesible (WCAG 2.2.2) */
+  const cinta = document.querySelector<HTMLElement>("[data-cinta]");
+  const pausa = document.querySelector<HTMLButtonElement>("[data-cinta-pausa]");
+  pausa?.addEventListener("click", () => {
+    const p = pausa.getAttribute("aria-pressed") !== "true";
+    pausa.setAttribute("aria-pressed", String(p));
+    cinta?.classList.toggle("pausada", p);
+  });
+
+  /* Cotizador */
+  const form = document.querySelector<HTMLFormElement>("[data-cotizador]");
+  if (form) {
+    const d = form.dataset;
+    const lista = form.querySelector<HTMLElement>("[data-cot-lista]")!;
+    const totI = form.querySelector<HTMLElement>("[data-cot-inicial]")!;
+    const totM = form.querySelector<HTMLElement>("[data-cot-mensual]")!;
+    const fmt = (n: number) => d.moneda
+      ? new Intl.NumberFormat(d.l, { style: "currency", currency: d.moneda, maximumFractionDigits: 0 }).format(n)
+      : String(n);
+    const pend = () => `<span class="pendiente">${d.porcotizar}</span>`;
+    const elegidos = () => Array.from(form.querySelectorAll<HTMLInputElement>("input:checked"));
+    const total = (k: "inicial" | "mensual") => {
+      const xs = elegidos().map((x) => x.dataset[k]).filter((v) => v !== undefined);
+      const conPrecio = xs.filter((v) => v !== "");
+      if (!d.moneda || conPrecio.length < elegidos().length) return pend();
+      return fmt(conPrecio.reduce((a, v) => a + Number(v), 0));
+    };
+    const pintar = () => {
+      lista.innerHTML = "";
+      elegidos().forEach((x) => { const li = document.createElement("li"); li.textContent = x.dataset.nombre!; lista.appendChild(li); });
+      totI.innerHTML = total("inicial");
+      totM.innerHTML = total("mensual");
+    };
+    form.addEventListener("change", pintar);
+    pintar();
+
+    /* «Elegir plan» desde las tarjetas preselecciona el cotizador */
+    document.querySelectorAll<HTMLAnchorElement>("[data-elegir-plan]").forEach((a) =>
+      a.addEventListener("click", () => {
+        const r = form.querySelector<HTMLInputElement>(`input[name="plan"][value="${a.dataset.elegirPlan}"]`);
+        if (r) { r.checked = true; pintar(); }
+      }));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cuerpo = elegidos().map((x) => "• " + x.dataset.nombre).join("\n");
+      if (d.correo) location.href = `mailto:${d.correo}?subject=${encodeURIComponent(d.asunto!)}&body=${encodeURIComponent(cuerpo)}`;
+      else avisar(d.demoMsg!);
+    });
+  }
+</script>
+
+<style>
+  .cabeza-seccion { display: flex; flex-direction: column; gap: 1rem; max-width: 44rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .cabeza-seccion .eyebrow { margin: 0; }
+  .solo-js-grid { display: none; }
+  :global(.js) .solo-js-grid { display: grid; }
+
+  /* ---------- Héroe ---------- */
+  .hero { padding-top: clamp(3rem, 8vw, 6rem); overflow: hidden; }
+  .hero__titulo { font-size: clamp(3rem, 10.5vw, 8.5rem); line-height: .95; letter-spacing: -0.055em; max-width: 13ch; }
+  .hero__pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2rem; margin: clamp(2rem, 5vw, 3.5rem) 0 clamp(3rem, 7vw, 5rem); }
+  .hero__lead { flex: 0 1 34rem; font-size: clamp(1.05rem, 1.7vw, 1.25rem); color: var(--color-texto-suave); }
+
+  .cinta { position: relative; display: flex; align-items: center; border-top: 1px solid var(--color-borde); overflow: hidden; }
+  .cinta__pista { display: flex; flex: none; gap: 0; animation: cinta 28s linear infinite; padding-left: 4rem; }
+  .cinta.pausada .cinta__pista { animation-play-state: paused; }
+  .cinta__pista li { display: flex; align-items: center; gap: 2.5rem; padding: 1.4rem 2.5rem 1.4rem 0; white-space: nowrap; font-size: clamp(1.1rem, 2.2vw, 1.6rem); font-weight: 700; letter-spacing: -0.02em; }
+  .cinta__pista li::after { content: ""; width: .5rem; height: .5rem; background: var(--color-punto); }
+  @keyframes cinta { to { translate: -50% 0; } }
+  .cinta__pausa { position: absolute; left: 0; z-index: 1; place-items: center; width: 3rem; height: 100%; background: var(--color-fondo); border: 0; border-right: 1px solid var(--color-borde); }
+  .cinta__icono { width: .8rem; height: .9rem; border-inline: 3px solid var(--color-texto); }
+  .cinta.pausada .cinta__icono { border: 0; width: 0; height: 0; border-left: .8rem solid var(--color-texto); border-block: .5rem solid transparent; }
+  @media (prefers-reduced-motion: reduce) { .cinta__pista { animation: none; flex-wrap: wrap; } .cinta__pausa { display: none !important; } }
+
+  /* ---------- Servicios (índice editorial) ---------- */
+  .indice { border-top: 2px solid var(--color-texto); }
+  .indice__fila {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2rem;
+    padding: 1.75rem 0; border-bottom: 1px solid var(--color-borde-suave); transition: padding .3s;
+  }
+  .indice__fila:hover { padding-left: 1rem; }
+  .indice__n { flex: 0 0 3rem; font-weight: 800; color: var(--color-acento); font-variant-numeric: tabular-nums; }
+  .indice__fila h3 { flex: 1 1 16rem; font-size: clamp(1.4rem, 3vw, 2.1rem); color: var(--color-texto); }
+  .indice__fila > p { flex: 1 1 18rem; color: var(--color-texto-suave); }
+  .indice__tags { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: .4rem; padding-left: 5rem; }
+  .indice__tags li { padding: .2rem .7rem; border: 1px solid var(--color-borde); font-size: .8rem; }
+  @media (max-width: 40em) { .indice__tags { padding-left: 0; } }
+
+  /* ---------- Planes ---------- */
+  .planes { background: var(--color-fondo-alterno); }
+  .planes__lista { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: stretch; }
+  .plan {
+    position: relative; flex: 1 1 18rem; display: flex; flex-direction: column; gap: 1.1rem;
+    padding: 2.25rem 1.75rem 1.75rem; background: var(--color-superficie); border: var(--borde-ancho) solid var(--color-borde-suave);
+  }
+  .plan--destacado { box-shadow: 0 40px 80px -30px var(--color-sombra); }
+  @media (min-width: 60em) { .plan--destacado { margin-block: -1rem; padding-top: 3.25rem; } }
+  .plan__sello { position: absolute; top: 0; left: 1.75rem; translate: 0 -50%; padding: .3rem .8rem; background: var(--marca-rosa); color: var(--marca-tinta); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  :root[data-modo="contraste"] .plan__sello { background: var(--marca-blanco); }
+  .plan__nombre { font-size: 2rem; }
+  .plan__para { color: var(--color-texto-suave); font-size: .95rem; min-height: 3em; }
+  .plan__precio { display: flex; gap: 1rem; padding-block: 1rem; border-block: 1px solid var(--color-borde-suave); }
+  .plan__precio > div { flex: 1; }
+  .plan__precio dt { font-size: .8rem; color: var(--color-texto-suave); }
+  .plan__precio dd { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+  .plan__incluye { display: flex; flex-direction: column; gap: .55rem; font-size: .92rem; flex: 1; }
+  .plan__incluye li { display: flex; gap: .6rem; }
+  .plan__incluye .icono { width: 1.05rem; height: 1.05rem; margin-top: .2rem; color: var(--color-acento); }
+  .plan--destacado .plan__incluye .icono { color: var(--marca-rosa); }
+  :root[data-modo="contraste"] .plan--destacado .plan__incluye .icono { color: inherit; }
+  .plan .boton { width: 100%; }
+
+  .muestra { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.5rem; margin-top: 3rem; padding: 1.75rem 2rem; border: 2px dashed var(--color-acento); }
+  .muestra h3 { font-size: 1.3rem; flex: 0 0 auto; }
+  .muestra ul { flex: 1 1 30rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .92rem; }
+  .muestra li { display: flex; gap: .45rem; align-items: center; }
+  .muestra .icono { width: 1rem; height: 1rem; color: var(--color-acento); }
+
+  /* ---------- Contenido con IA ---------- */
+  .ia__sub { font-size: 1.1rem; margin-bottom: 1.25rem; }
+  .videos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.25rem; margin-bottom: 4rem; }
+  .video { flex: 1 1 14rem; display: flex; flex-direction: column; gap: .6rem; }
+  .video:nth-child(1) { flex-grow: .6; }
+  .video__marco {
+    position: relative; display: grid; place-items: center; width: 100%; border: 0; overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--marca-rosa) 80%, transparent), transparent 55%),
+      radial-gradient(circle at 75% 80%, var(--marca-azul), transparent 60%),
+      var(--marca-tinta);
+    background-size: 160% 160%;
+    animation: deriva 12s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -4s);
+  }
+  .video__marco[data-formato="9:16"] { aspect-ratio: 9 / 16; max-height: 26rem; }
+  .video__marco[data-formato="16:9"] { aspect-ratio: 16 / 9; }
+  .video__marco[data-formato="1:1"] { aspect-ratio: 1; }
+  @keyframes deriva { to { background-position: 100% 100%; } }
+  .video__play { display: grid; place-items: center; width: 4rem; height: 4rem; background: var(--marca-crema); color: var(--marca-tinta); transition: scale .25s; }
+  .video__play .icono { fill: currentColor; stroke: none; }
+  .video__marco:hover .video__play { scale: 1.1; }
+  :root[data-modo="contraste"] .video__marco { background: var(--marca-tinta); border: 2px solid var(--marca-blanco); animation: none; }
+  .video__pie { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+  .video__fmt { font-family: var(--fuente-mono); color: var(--color-texto-suave); font-weight: 400; }
+  .video__pend { font-size: .8rem; }
+
+  .extras { display: flex; flex-wrap: wrap; gap: 1px; background: var(--color-borde); border: 1px solid var(--color-borde); }
+  .extra { flex: 1 1 17rem; display: flex; flex-direction: column; gap: .7rem; padding: 1.75rem 1.5rem; background: var(--color-fondo); }
+  .extra__cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; color: var(--color-acento); }
+  .extra__cabeza .icono { width: 1.75rem; height: 1.75rem; }
+  .extra__ia { padding: .15rem .55rem; background: var(--marca-rosa); color: var(--marca-tinta); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  :root[data-modo="contraste"] .extra__ia { background: var(--marca-blanco); }
+  .extra h3 { font-size: 1.12rem; }
+  .extra > p { color: var(--color-texto-suave); font-size: .92rem; }
+  .extra__precio { margin-top: auto; padding-top: .75rem; font-weight: 700; color: var(--color-texto) !important; }
+  .extra__precio > span:last-child { font-weight: 400; color: var(--color-texto-suave); font-size: .85rem; }
+
+  /* ---------- Cotizador ---------- */
+  .cot { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
+  .cot__opciones { flex: 2 1 30rem; display: flex; flex-direction: column; gap: 2rem; }
+  .cot fieldset { border: 0; padding: 0; min-width: 0; }
+  .cot legend { font-weight: 800; font-size: 1.2rem; margin-bottom: 1rem; color: var(--color-titulo); }
+  .cot__grupo { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .cot__op { position: relative; flex: 1 1 13rem; display: flex; }
+  .cot__op input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .cot__op span { flex: 1; display: flex; flex-direction: column; gap: .25rem; padding: 1rem 1.1rem 1rem 2.9rem; border: var(--borde-ancho) solid var(--color-borde); background: var(--color-superficie); position: relative; transition: border-color .2s, background-color .2s; }
+  .cot__op span::before { content: ""; position: absolute; left: 1rem; top: 1.15rem; width: 1.1rem; height: 1.1rem; border: 2px solid var(--color-borde); background: var(--color-fondo); }
+  .cot__op input[type="radio"] + span::before { border-radius: 50%; }
+  .cot__op input:checked + span { border-color: var(--color-acento); box-shadow: inset 0 0 0 1px var(--color-acento); }
+  .cot__op input:checked + span::before { background: var(--color-acento); border-color: var(--color-acento); box-shadow: inset 0 0 0 3px var(--color-superficie); }
+  .cot__op input:focus-visible + span { outline: var(--foco-ancho) solid var(--color-foco); outline-offset: 2px; }
+  .cot__op small { color: var(--color-texto-suave); font-size: .82rem; line-height: 1.4; }
+  .cot__resumen { flex: 1 1 18rem; position: sticky; top: 6.5rem; display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; }
+  .cot__resumen h3 { font-size: 1.3rem; }
+  .cot__resumen ul { display: flex; flex-direction: column; gap: .35rem; min-height: 2rem; }
+  .cot__resumen ul li::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .6rem; background: var(--color-punto); vertical-align: middle; }
+  .cot__totales { padding-block: 1rem; border-block: 1px solid var(--color-borde); display: flex; flex-direction: column; gap: .5rem; }
+  .cot__totales > div { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  .cot__totales dd { font-weight: 800; font-size: 1.15rem; }
+  .cot__nota { font-size: .8rem; color: var(--color-texto-suave); }
+
+  /* ---------- Industrias (nube tipográfica) ---------- */
+  .nube { display: flex; flex-wrap: wrap; gap: .4rem 0; font-size: clamp(1.25rem, 2.8vw, 2.1rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; }
+  .nube li { display: inline-flex; align-items: center; }
+  .nube li:not(:last-child)::after { content: ""; display: inline-block; width: .28em; height: .28em; margin-inline: .55em; background: var(--color-punto); }
+  .nube li:nth-child(3n + 2) { color: var(--color-texto-suave); }
+  .nube__mas { color: var(--color-acento) !important; }
+
+  /* ---------- Proceso ---------- */
+  .pasos { display: flex; flex-wrap: wrap; gap: 2.5rem; counter-reset: p; }
+  .pasos li { flex: 1 1 13rem; display: flex; flex-direction: column; gap: .6rem; border-top: 2px solid var(--color-texto); padding-top: 1.25rem; }
+  .pasos__n { font-size: clamp(3.5rem, 7vw, 5rem); font-weight: 800; letter-spacing: -0.06em; line-height: 1; color: var(--color-acento); }
+  .pasos h3 { font-size: 1.2rem; color: var(--color-texto); }
+  .pasos p { color: var(--color-texto-suave); }
+
+  /* ---------- Cierre ---------- */
+  .cierre { padding-block: clamp(5rem, 11vw, 9rem); }
+  .cierre h2 { font-size: clamp(3.5rem, 13vw, 10rem); line-height: .9; letter-spacing: -0.06em; }
+  .cierre__pre { display: block; font-size: clamp(1.4rem, 3vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 1.25rem; max-width: 24ch; color: var(--color-texto-suave); }
+  .cierre__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.5rem; margin-top: 3rem; }
+  .cierre__acciones p { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+  .cierre__acciones :global(a) { color: inherit; }
+</style>

@@ -1,0 +1,448 @@
+---
+/* ============================================================
+   TEMA 2 · LABORATORIO
+   Expansión técnica del diseño original: la misma marca con
+   más evidencia y más formas de convertir.
+   + cifras, diagrama de automatización, servicios con detalle,
+     filtro de industrias, entregables por etapa, casos,
+     testimonio, preguntas frecuentes (FAQPage) y formulario.
+   ============================================================ */
+import Base from "../../layouts/Base.astro";
+import Cabecera from "../../componentes/Cabecera.astro";
+import PieCompleto from "../../componentes/PieCompleto.astro";
+import Dato from "../../componentes/Dato.astro";
+import Icono from "../../componentes/Icono.astro";
+import { PILARES, SERVICIOS, INDUSTRIAS, SECTORES, PASOS, FLUJO, CASOS, FAQ, type Sector } from "../../i18n/contenido";
+import { DATOS } from "../../i18n/datos";
+import { tr, type Idioma } from "../../i18n/idiomas";
+import { useT, type ClaveUI } from "../../i18n/ui";
+
+interface Props { l: Idioma; rutas: Record<Idioma, string> }
+const { l, rutas } = Astro.props;
+const t = useT(l);
+const dos = (n: number) => String(n + 1).padStart(2, "0");
+const agenda = DATOS.agenda.valor ?? "#contacto";
+const enlaces: { href: string; clave: ClaveUI }[] = [
+  { href: "#servicios", clave: "nav.servicios" },
+  { href: "#industrias", clave: "nav.industrias" },
+  { href: "#como-trabajamos", clave: "nav.porque" },
+  { href: "#casos", clave: "nav.casos" },
+  { href: "#contacto", clave: "nav.contacto" },
+];
+const sectores = Object.keys(SECTORES) as Sector[];
+---
+<Base l={l} rutas={rutas} tema="laboratorio" faq>
+  <Cabecera slot="cabecera" l={l} rutas={rutas} variante="laboratorio" fija enlaces={enlaces} />
+
+  <!-- Héroe -->
+  <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+    <div class="hero__reticula" aria-hidden="true"></div>
+    <div class="contenedor hero__fila">
+      <div class="hero__texto">
+        <p class="eyebrow etiqueta-mono">{t("hero.eyebrow")}</p>
+        <h1 id="hero-titulo" class="titulo-xl">{t("hero.titulo")}<span class="punto" aria-hidden="true"></span></h1>
+        <p class="lead">{t("hero.texto")}</p>
+        <div class="botones">
+          <a class="boton boton--cta" href={agenda}><Icono nombre="calendario" />{t("cta.estrategica")}</a>
+          <a class="boton boton--sec" href="#servicios">{t("cta.servicios")}</a>
+        </div>
+      </div>
+      <figure class="circuito zona-banda">
+        <figcaption class="etiqueta-mono">{t("hero.tarjeta")}</figcaption>
+        <ol role="list">
+          {PILARES.map((p, i) => (
+            <li style={`--i:${i}`}><span class="circuito__n">{dos(i)}</span><span>{tr(p, l)}</span></li>
+          ))}
+        </ol>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Cifras -->
+  <section class="cifras" aria-label={t("lab.cifras")}>
+    <dl class="contenedor cifras__fila">
+      <div data-aparecer style="--i:0"><dt>{t("lab.cifra.servicios")}</dt><dd>{SERVICIOS.length}</dd></div>
+      <div data-aparecer style="--i:1"><dt>{t("lab.cifra.industrias")}</dt><dd>{INDUSTRIAS.length}+</dd></div>
+      <div data-aparecer style="--i:2"><dt>{t("lab.cifra.proyectos")}</dt><dd><Dato clave="proyectos" l={l} /></dd></div>
+      <div data-aparecer style="--i:3"><dt>{t("lab.cifra.paises")}</dt><dd><Dato clave="paises" l={l} /></dd></div>
+    </dl>
+  </section>
+
+  <!-- Servicios -->
+  <section class="seccion zona-invertida" id="servicios" aria-labelledby="serv-titulo">
+    <div class="contenedor">
+      <p class="eyebrow etiqueta-mono">{t("serv.eyebrow")}</p>
+      <h2 id="serv-titulo" class="titulo-l encabezado">{t("serv.titulo")}</h2>
+      <ul class="servicios" role="list">
+        {SERVICIOS.map((s, i) => (
+          <li class="servicio" data-aparecer style={`--i:${i % 4}`}>
+            <div class="servicio__cabeza"><Icono nombre={s.icono} /><span class="etiqueta-mono">{dos(i)}</span></div>
+            <h3>{tr(s.nombre, l)}</h3>
+            <p>{tr(s.desc, l)}</p>
+            <ul role="list" class="servicio__incluye" aria-label={t("serv.incluye")}>
+              {s.incluye[l].map((x) => <li><Icono nombre="check" />{x}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Flujo de automatización -->
+  <section class="seccion flujo" aria-labelledby="flujo-titulo">
+    <div class="contenedor">
+      <p class="eyebrow etiqueta-mono">{t("lab.flujo.eyebrow")}</p>
+      <h2 id="flujo-titulo" class="titulo-l encabezado">{t("lab.flujo.titulo")}</h2>
+      <ol class="flujo__pasos" role="list">
+        {FLUJO.map((f, i) => (
+          <li data-aparecer style={`--i:${i}`}>
+            <span class="flujo__icono"><Icono nombre={f.icono} /></span>
+            <h3>{tr(f.nombre, l)}</h3>
+            <p>{tr(f.desc, l)}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="flujo__nota">{t("lab.flujo.nota")}</p>
+    </div>
+  </section>
+
+  <!-- Industrias -->
+  <section class="seccion industrias" id="industrias" aria-labelledby="ind-titulo">
+    <div class="contenedor">
+      <p class="eyebrow etiqueta-mono">{t("ind.eyebrow")}</p>
+      <h2 id="ind-titulo" class="titulo-l">{t("ind.titulo")}</h2>
+      <p class="lead industrias__texto">{t("ind.texto")} <Dato clave="regiones" l={l} />.</p>
+      <div class="filtro solo-js-flex" role="group" aria-label={t("ind.filtrar")} data-filtro>
+        <button type="button" aria-pressed="true" data-sector="">{t("ind.todas")}</button>
+        {sectores.map((s) => <button type="button" aria-pressed="false" data-sector={s}>{tr(SECTORES[s], l)}</button>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filtro-conteo data-texto={t("ind.mostrando")}></p>
+      <ul class="chips" role="list" data-industrias>
+        {INDUSTRIAS.map((x) => <li data-sector={x.sector}>{tr(x.nombre, l)}</li>)}
+        <li class="chips__mas">{t("ind.mas")}</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Cómo trabajamos -->
+  <section class="seccion zona-banda proceso" id="como-trabajamos" aria-labelledby="proc-titulo">
+    <div class="contenedor">
+      <p class="eyebrow etiqueta-mono">{t("proc.eyebrow")}</p>
+      <h2 id="proc-titulo" class="titulo-l encabezado">{t("proc.titulo")}</h2>
+      <ol class="pasos" role="list">
+        {PASOS.map((p, i) => (
+          <li data-aparecer style={`--i:${i}`}>
+            <span class="pasos__n" aria-hidden="true">{dos(i)}</span>
+            <h3>{tr(p.nombre, l)}</h3>
+            <p>{tr(p.desc, l)}</p>
+            <p class="pasos__entregables etiqueta-mono">{t("proc.entregables")}</p>
+            <ul role="list">{p.entregables[l].map((x) => <li>{x}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Casos -->
+  <section class="seccion casos" id="casos" aria-labelledby="casos-titulo">
+    <div class="contenedor">
+      <p class="eyebrow etiqueta-mono">{t("lab.casos.eyebrow")}</p>
+      <h2 id="casos-titulo" class="titulo-l encabezado">{t("lab.casos.titulo")}</h2>
+      <ul class="casos__lista" role="list">
+        {CASOS.map((c, i) => (
+          <li class="caso" data-aparecer style={`--i:${i}`}>
+            <p class="caso__etiquetas"><span>{tr(c.sector, l)}</span><span>{tr(c.servicio, l)}</span></p>
+            <p class="caso__metrica"><span class="pendiente">{t("lab.casos.metrica")}</span></p>
+            <h3><span class="pendiente">{t("lab.casos.pendiente")}</span></h3>
+            <dl>
+              <dt>{t("lab.casos.reto")}</dt><dd><span class="pendiente">…</span></dd>
+              <dt>{t("lab.casos.resultado")}</dt><dd><span class="pendiente">…</span></dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <figure class="testimonio" data-aparecer>
+        <blockquote><p><span class="pendiente">{t("lab.testimonio")}</span></p></blockquote>
+        <figcaption><span class="pendiente">{t("lab.testimonio.autor")}</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Preguntas frecuentes -->
+  <section class="seccion faq" aria-labelledby="faq-titulo">
+    <div class="contenedor faq__fila">
+      <div>
+        <p class="eyebrow etiqueta-mono">{t("lab.faq.eyebrow")}</p>
+        <h2 id="faq-titulo" class="titulo-l">{t("lab.faq.titulo")}</h2>
+      </div>
+      <div class="faq__lista">
+        {FAQ.map((f) => (
+          <details>
+            <summary><h3>{tr(f.p, l)}</h3><span class="faq__signo" aria-hidden="true"></span></summary>
+            <p>{tr(f.r, l)}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section class="seccion contacto zona-invertida" id="contacto" aria-labelledby="contacto-titulo">
+    <div class="contenedor contacto__fila">
+      <div class="contacto__texto">
+        <p class="eyebrow etiqueta-mono">{t("nav.contacto")}</p>
+        <h2 id="contacto-titulo" class="titulo-l">{t("cierre.titulo")} {t("cierre.hablemos")}<span class="punto" aria-hidden="true"></span></h2>
+        <p class="lead">{t("lab.form.texto")}</p>
+        <ul role="list" class="contacto__directo">
+          <li><Icono nombre="correo" /><Dato clave="correo" l={l} enlace /></li>
+          <li><Icono nombre="telefono" /><Dato clave="telefono" l={l} enlace /></li>
+          <li><Icono nombre="calendario" />{DATOS.agenda.valor ? <a href={DATOS.agenda.valor}>{t("cta.estrategica")}</a> : <Dato clave="agenda" l={l} />}</li>
+        </ul>
+      </div>
+
+      <form class="formulario" novalidate data-formulario data-ok={t("form.ok")} data-error={t("form.error")} aria-labelledby="form-titulo">
+        <h3 id="form-titulo">{t("lab.form.titulo")}</h3>
+        <div class="formulario__resumen" tabindex="-1" role="alert" hidden data-resumen></div>
+        <div class="campo">
+          <label for="f-nombre">{t("form.nombre")}</label>
+          <input id="f-nombre" name="nombre" autocomplete="name" required aria-describedby="e-nombre" />
+          <p class="campo__error" id="e-nombre" data-msg={t("form.requerido")}></p>
+        </div>
+        <div class="campo">
+          <label for="f-correo">{t("form.correo")}</label>
+          <input id="f-correo" name="correo" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-correo" />
+          <p class="campo__error" id="e-correo" data-msg={t("form.correo.invalido")}></p>
+        </div>
+        <div class="campo">
+          <label for="f-empresa">{t("form.empresa")} <span class="campo__opc">({t("form.opcional")})</span></label>
+          <input id="f-empresa" name="empresa" autocomplete="organization" />
+        </div>
+        <fieldset class="campo">
+          <legend>{t("form.interes")} <span class="campo__opc">({t("form.opcional")})</span></legend>
+          <div class="opciones">
+            {SERVICIOS.map((s) => (
+              <label class="opcion"><input type="checkbox" name="interes" value={s.id} /><span>{tr(s.nombre, l)}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="f-mensaje">{t("form.mensaje")} <span class="campo__opc">({t("form.opcional")})</span></label>
+          <textarea id="f-mensaje" name="mensaje" rows="4"></textarea>
+        </div>
+        <button class="boton boton--cta" type="submit">{t("form.enviar")}<Icono nombre="flecha" /></button>
+      </form>
+    </div>
+  </section>
+
+  <PieCompleto slot="pie" l={l} rutas={rutas} enlaces={enlaces} />
+</Base>
+
+<script>
+  import { avisar } from "../../scripts/sitio";
+
+  /* Filtro de industrias por sector */
+  const filtro = document.querySelector<HTMLElement>("[data-filtro]");
+  const lista = document.querySelectorAll<HTMLElement>("[data-industrias] li[data-sector]");
+  const conteo = document.querySelector<HTMLElement>("[data-filtro-conteo]");
+  filtro?.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("button[data-sector]");
+    if (!b) return;
+    const s = b.dataset.sector!;
+    filtro.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    let n = 0;
+    lista.forEach((li) => { const v = !s || li.dataset.sector === s; li.hidden = !v; if (v) n++; });
+    if (conteo) conteo.textContent = `${n} ${conteo.dataset.texto}`;
+  });
+
+  /* Formulario: validación accesible (errores ligados al campo + resumen con foco) */
+  const form = document.querySelector<HTMLFormElement>("[data-formulario]");
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const campos = Array.from(form.querySelectorAll<HTMLInputElement>("input[required]"));
+    const malos = campos.filter((c) => !c.checkValidity() || !c.value.trim());
+    campos.forEach((c) => {
+      const err = document.getElementById(c.getAttribute("aria-describedby")!)!;
+      const mal = malos.includes(c);
+      c.setAttribute("aria-invalid", String(mal));
+      err.textContent = mal ? err.dataset.msg! : "";
+    });
+    const resumen = form.querySelector<HTMLElement>("[data-resumen]")!;
+    if (malos.length) {
+      resumen.hidden = false; resumen.textContent = form.dataset.error!;
+      malos[0].focus();
+      return;
+    }
+    resumen.hidden = true;
+    form.reset();
+    avisar(form.dataset.ok!);
+  });
+</script>
+
+<style>
+  .etiqueta-mono { font-family: var(--fuente-mono); letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+  .eyebrow.etiqueta-mono::before { content: "// "; color: var(--color-punto); }
+  :root[data-modo="contraste"] .eyebrow.etiqueta-mono::before { color: inherit; }
+  .encabezado { max-width: 28ch; margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+  .solo-js-flex { display: none; }
+  :global(.js) .solo-js-flex { display: flex; }
+
+  /* ---------- Héroe ---------- */
+  .hero { position: relative; overflow: hidden; padding-block: clamp(3rem, 8vw, 6.5rem); }
+  .hero__reticula {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(var(--color-borde-suave) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-borde-suave) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 20%, transparent 75%);
+  }
+  .hero__fila { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(2.5rem, 6vw, 5rem); }
+  .hero__texto { flex: 1 1 32rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .hero__texto .eyebrow { margin: 0; }
+
+  .circuito { flex: 1 1 22rem; max-width: 30rem; padding: 1.75rem; position: relative; box-shadow: 0 40px 80px -30px var(--color-sombra); }
+  .circuito figcaption { margin-bottom: 1.5rem; color: var(--color-texto-suave); }
+  .circuito ol { position: relative; display: flex; flex-direction: column; gap: 1.1rem; }
+  .circuito ol::before { content: ""; position: absolute; left: 1.35rem; top: 1rem; bottom: 1rem; width: 2px; background: var(--color-borde); }
+  .circuito ol::after {
+    content: ""; position: absolute; left: calc(1.35rem - 3px); top: 1rem; width: 8px; height: 8px; background: var(--marca-rosa);
+    animation: pulso 4s cubic-bezier(.6,0,.4,1) infinite;
+  }
+  @keyframes pulso { 0% { top: 1rem; opacity: 0 } 10% { opacity: 1 } 90% { opacity: 1 } 100% { top: calc(100% - 1.4rem); opacity: 0 } }
+  .circuito li { position: relative; display: flex; align-items: center; gap: 1rem; font-weight: 600; }
+  .circuito__n {
+    display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem;
+    background: var(--banda-tarjeta); color: var(--banda-tarjeta-texto);
+    font-family: var(--fuente-mono); font-size: .85rem;
+  }
+  .circuito li:nth-child(3) .circuito__n { background: var(--marca-rosa); color: var(--marca-tinta); }
+  :root[data-modo="contraste"] .circuito__n { border: 2px solid var(--marca-blanco); }
+  :root[data-modo="contraste"] .circuito ol::after { background: var(--marca-blanco); }
+
+  /* ---------- Cifras ---------- */
+  .cifras { border-block: 1px solid var(--color-borde-suave); background: var(--color-fondo-alterno); }
+  .cifras__fila { display: flex; flex-wrap: wrap; }
+  .cifras__fila > div { flex: 1 1 12rem; display: flex; flex-direction: column-reverse; gap: .25rem; padding: 1.75rem 1.25rem; border-left: 1px solid var(--color-borde-suave); }
+  .cifras__fila > div:first-child { border-left: 0; padding-left: 0; }
+  .cifras dd { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.04em; color: var(--color-acento); line-height: 1.1; }
+  .cifras dd .pendiente { font-size: .5em; vertical-align: middle; }
+  .cifras dt { color: var(--color-texto-suave); font-size: .9rem; }
+
+  /* ---------- Servicios ---------- */
+  .servicios { display: flex; flex-wrap: wrap; gap: 1px; background: var(--color-borde); border: 1px solid var(--color-borde); }
+  .servicio {
+    flex: 1 1 16rem; display: flex; flex-direction: column; gap: .7rem; padding: 2rem 1.6rem;
+    background: var(--color-fondo); transition: background-color .25s;
+  }
+  .servicio:hover { background: var(--color-fondo-alterno); }
+  .servicio__cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; color: var(--color-acento); }
+  .servicio__cabeza .icono { width: 1.75rem; height: 1.75rem; }
+  .servicio__cabeza .etiqueta-mono { color: var(--color-texto-suave); }
+  .servicio h3 { font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.25; }
+  .servicio > p { color: var(--color-texto-suave); font-size: .93rem; }
+  .servicio__incluye { margin-top: auto; padding-top: 1rem; border-top: 1px dashed var(--color-borde); display: flex; flex-direction: column; gap: .35rem; font-size: .86rem; }
+  .servicio__incluye li { display: flex; gap: .5rem; align-items: flex-start; }
+  .servicio__incluye .icono { width: 1rem; height: 1rem; margin-top: .2rem; color: var(--color-acento); }
+
+  /* ---------- Flujo ---------- */
+  .flujo__pasos { display: flex; flex-wrap: wrap; gap: 1rem; counter-reset: f; }
+  .flujo__pasos li {
+    position: relative; flex: 1 1 11rem; display: flex; flex-direction: column; gap: .4rem;
+    padding: 1.5rem 1.25rem; background: var(--color-superficie); border: var(--borde-ancho) solid var(--color-borde-suave);
+  }
+  .flujo__pasos li:not(:last-child)::after {
+    content: ""; position: absolute; z-index: 1; top: 2.6rem; right: -1rem; width: 1rem; height: 2px;
+    background: linear-gradient(90deg, var(--color-acento) 50%, transparent 50%) 0 0 / 8px 2px;
+    animation: hormigas 1s linear infinite;
+  }
+  @keyframes hormigas { to { background-position: 8px 0; } }
+  .flujo__icono { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: .75rem; background: var(--color-acento); color: var(--color-fondo-alterno); }
+  .flujo__pasos li:nth-child(2) .flujo__icono, .flujo__pasos li:nth-child(3) .flujo__icono { background: var(--color-cta-fondo); color: var(--color-cta-texto); }
+  .flujo__pasos h3 { font-size: 1rem; color: var(--color-texto); letter-spacing: -0.01em; }
+  .flujo__pasos p { font-size: .88rem; color: var(--color-texto-suave); }
+  .flujo__nota { margin-top: 1.25rem; font-size: .85rem; color: var(--color-texto-suave); }
+  @media (max-width: 60em) { .flujo__pasos li:not(:last-child)::after { display: none; } }
+
+  /* ---------- Industrias ---------- */
+  .industrias { background: var(--color-fondo-alterno); }
+  .industrias__texto { margin: 1.25rem 0 2rem; }
+  .filtro { flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+  .filtro button {
+    min-height: 2.75rem; padding: .5rem 1rem; background: transparent;
+    border: var(--borde-ancho) solid var(--color-borde); color: var(--color-texto); font-size: .88rem; font-weight: 600;
+  }
+  .filtro button[aria-pressed="true"] { background: var(--color-texto); color: var(--color-fondo-alterno); border-color: var(--color-texto); }
+  .chips { display: flex; flex-wrap: wrap; gap: .65rem; }
+  .chips li { padding: .6rem 1.1rem; background: var(--color-chip); color: var(--color-chip-texto); font-size: .88rem; font-weight: 600; }
+  .chips li[hidden] { display: none; }
+  .chips .chips__mas { background: var(--color-cta-fondo); color: var(--color-cta-texto); }
+  :root[data-modo="contraste"] .chips li { border: var(--borde-ancho) solid var(--color-borde); }
+
+  /* ---------- Proceso ---------- */
+  .pasos { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .pasos > li { flex: 1 1 14rem; display: flex; flex-direction: column; gap: .6rem; padding: 1.75rem 1.5rem; border: 1px solid var(--color-borde); }
+  .pasos__n { font-size: 3rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1; margin-bottom: .75rem; }
+  .pasos h3 { font-size: 1.15rem; }
+  .pasos > li > p { color: var(--color-texto-suave); font-size: .93rem; }
+  .pasos__entregables { margin-top: auto; padding-top: 1rem; color: var(--color-texto) !important; }
+  .pasos ul { display: flex; flex-direction: column; gap: .25rem; font-size: .88rem; }
+  .pasos ul li::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .6rem; background: var(--color-punto); vertical-align: middle; }
+
+  /* ---------- Casos ---------- */
+  .casos__lista { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .caso { flex: 1 1 18rem; display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; background: var(--color-superficie); border: var(--borde-ancho) solid var(--color-borde-suave); }
+  .caso__etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .caso__etiquetas span { padding: .2rem .6rem; font-size: .75rem; font-weight: 600; border: 1px solid var(--color-borde); }
+  .caso__metrica { font-size: 2rem; font-weight: 800; color: var(--color-acento); }
+  .caso h3 { font-size: 1.1rem; }
+  .caso dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; font-size: .9rem; }
+  .caso dt { font-weight: 700; }
+  .testimonio { margin-top: 2.5rem; padding: clamp(1.75rem, 4vw, 3rem); border-left: 6px solid var(--color-punto); background: var(--color-superficie-alta); }
+  .testimonio blockquote { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 1rem; }
+  .testimonio figcaption { color: var(--color-texto-suave); }
+
+  /* ---------- FAQ ---------- */
+  .faq { background: var(--color-fondo-alterno); }
+  .faq__fila { display: flex; flex-wrap: wrap; gap: 2rem clamp(2rem, 6vw, 5rem); }
+  .faq__fila > :first-child { flex: 1 1 16rem; }
+  .faq__lista { flex: 2 1 26rem; border-top: 1px solid var(--color-borde); }
+  .faq details { border-bottom: 1px solid var(--color-borde); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: 1.1rem 0; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary h3 { font-size: 1.05rem; color: var(--color-texto); letter-spacing: -0.01em; font-weight: 700; }
+  .faq__signo { position: relative; flex: none; width: 1.1rem; height: 1.1rem; }
+  .faq__signo::before, .faq__signo::after { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; background: var(--color-acento); translate: 0 -50%; transition: rotate .25s; }
+  .faq__signo::after { rotate: 90deg; }
+  .faq details[open] .faq__signo::after { rotate: 0deg; }
+  .faq details p { padding: 0 2.5rem 1.4rem 0; color: var(--color-texto-suave); }
+
+  /* ---------- Contacto ---------- */
+  .contacto__fila { display: flex; flex-wrap: wrap; gap: 3rem clamp(2rem, 6vw, 5rem); }
+  .contacto__texto { flex: 1 1 22rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  .contacto__directo { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem; }
+  .contacto__directo li { display: flex; align-items: center; gap: .75rem; }
+  .contacto__directo .icono { color: var(--color-acento); }
+  .formulario { flex: 1 1 26rem; display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--color-fondo-alterno); border: 1px solid var(--color-borde); }
+  .formulario h3 { font-size: 1.3rem; }
+  .formulario__resumen { padding: .8rem 1rem; border-left: 4px solid var(--color-acento); font-weight: 600; }
+  .campo { display: flex; flex-direction: column; gap: .4rem; border: 0; padding: 0; min-width: 0; }
+  .campo label, .campo legend { font-weight: 600; font-size: .92rem; }
+  .campo legend { margin-bottom: .6rem; padding: 0; }
+  .campo__opc { font-weight: 400; color: var(--color-texto-suave); }
+  .campo input, .campo textarea {
+    width: 100%; min-height: 3rem; padding: .7rem .9rem;
+    background: var(--color-fondo); border: var(--borde-ancho) solid var(--color-borde); border-radius: 0;
+  }
+  .campo input:focus-visible, .campo textarea:focus-visible { outline-offset: 0; }
+  .campo input[aria-invalid="true"] { border: 2px solid var(--color-acento); }
+  .campo__error { font-size: .85rem; font-weight: 600; color: var(--color-acento); }
+  .campo__error:empty { display: none; }
+  .opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .opcion { position: relative; display: inline-flex; }
+  .opcion input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .opcion span { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .45rem .9rem; border: var(--borde-ancho) solid var(--color-borde); font-size: .85rem; font-weight: 500; }
+  .opcion input:checked + span { background: var(--color-texto); color: var(--color-fondo-alterno); border-color: var(--color-texto); }
+  .opcion input:checked + span::before { content: "✓ "; white-space: pre; }
+  .opcion input:focus-visible + span { outline: var(--foco-ancho) solid var(--color-foco); outline-offset: 2px; }
+  .formulario .boton { align-self: flex-start; }
+</style>

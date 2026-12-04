@@ -1,0 +1,195 @@
+---
+/* ============================================================
+   TEMA 1 · ORIGINAL
+   Fiel al documento de requerimientos: mismas secciones,
+   textos, colores, jerarquía y proporciones. Lo único que se
+   agrega es lo que el sitio necesita para ser accesible y
+   bilingüe→trilingüe: FR, modo oscuro y alto contraste.
+   ============================================================ */
+import Base from "../../layouts/Base.astro";
+import Cabecera from "../../componentes/Cabecera.astro";
+import Dato from "../../componentes/Dato.astro";
+import { PILARES, PILAR_DESTACADO, SERVICIOS, INDUSTRIAS, PASOS } from "../../i18n/contenido";
+import { EMPRESA, DATOS } from "../../i18n/datos";
+import { tr, type Idioma } from "../../i18n/idiomas";
+import { useT } from "../../i18n/ui";
+
+interface Props { l: Idioma; rutas: Record<Idioma, string> }
+const { l, rutas } = Astro.props;
+const t = useT(l);
+const dos = (n: number) => String(n + 1).padStart(2, "0");
+const agenda = DATOS.agenda.valor ?? "#contacto";
+---
+<Base l={l} rutas={rutas} tema="original">
+  <Cabecera
+    slot="cabecera" l={l} rutas={rutas} variante="original"
+    enlaces={[
+      { href: "#servicios", clave: "nav.servicios" },
+      { href: "#industrias", clave: "nav.industrias" },
+      { href: "#como-trabajamos", clave: "nav.porque" },
+    ]}
+  />
+
+  <!-- Héroe -->
+  <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+    <div class="contenedor hero__fila">
+      <div class="hero__texto">
+        <p class="eyebrow">{t("hero.eyebrow")}</p>
+        <h1 id="hero-titulo" class="titulo-xl">{t("hero.titulo")}<span class="punto" aria-hidden="true"></span></h1>
+        <p class="hero__lead">{t("hero.texto")}</p>
+        <div class="botones">
+          <a class="boton boton--cta" href={agenda}>{t("cta.estrategica")}</a>
+          <a class="boton boton--sec" href="#servicios">{t("cta.servicios")}</a>
+        </div>
+      </div>
+      <div class="pilares zona-banda">
+        <h2 class="pilares__titulo">{t("hero.tarjeta")}</h2>
+        <ol role="list">
+          {PILARES.map((p, i) => (
+            <li class:list={{ destacado: i === PILAR_DESTACADO }}>
+              <span>{tr(p, l)}</span><span class="pilares__n" aria-hidden="true">{dos(i)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Servicios -->
+  <section class="seccion zona-invertida" id="servicios" aria-labelledby="serv-titulo">
+    <div class="contenedor">
+      <p class="eyebrow">{t("serv.eyebrow")}</p>
+      <h2 id="serv-titulo" class="titulo-l encabezado">{t("serv.titulo")}</h2>
+      <ul class="servicios" role="list">
+        {SERVICIOS.map((s) => (
+          <li class="servicio">
+            <span class="servicio__punto" aria-hidden="true"></span>
+            <h3>{tr(s.nombre, l)}</h3>
+            <p>{tr(s.desc, l)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Industrias -->
+  <section class="seccion" id="industrias" aria-labelledby="ind-titulo">
+    <div class="contenedor">
+      <p class="eyebrow">{t("ind.eyebrow")}</p>
+      <h2 id="ind-titulo" class="titulo-l">{t("ind.titulo")}</h2>
+      <p class="industrias__texto">{t("ind.texto")} <Dato clave="regiones" l={l} />.</p>
+      <ul class="chips" role="list">
+        {INDUSTRIAS.map((i) => <li>{tr(i.nombre, l)}</li>)}
+        <li class="chips__mas">{t("ind.mas")}</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Cómo trabajamos -->
+  <section class="seccion proceso" id="como-trabajamos" aria-labelledby="proc-titulo">
+    <div class="contenedor">
+      <p class="eyebrow">{t("proc.eyebrow")}</p>
+      <h2 id="proc-titulo" class="titulo-l encabezado">{t("proc.titulo")}</h2>
+      <ol class="pasos" role="list">
+        {PASOS.map((p, i) => (
+          <li>
+            <span class="pasos__n" aria-hidden="true">{dos(i)}</span>
+            <h3>{tr(p.nombre, l)}</h3>
+            <p>{tr(p.desc, l)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="cierre zona-banda" id="contacto" aria-labelledby="cierre-titulo">
+    <div class="contenedor cierre__fila">
+      <h2 id="cierre-titulo" class="titulo-l">
+        {t("cierre.titulo")}<br />{t("cierre.hablemos")}<span class="punto" aria-hidden="true"></span>
+      </h2>
+      <p class="cierre__correo">
+        <span class="sr-only">{t("form.correo")}: </span><Dato clave="correo" l={l} enlace />
+      </p>
+    </div>
+  </section>
+
+  <footer class="pie" slot="pie">
+    <div class="contenedor pie__fila">
+      <p>© {EMPRESA.nombre}. {tr(EMPRESA.lema, l)}</p>
+      <p><Dato clave="ciudad" l={l} /> · <Dato clave="telefono" l={l} enlace /></p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  /* ---------- Héroe ---------- */
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 8vw, 6.5rem); }
+  .hero__fila { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(2.5rem, 7vw, 6rem); }
+  .hero__texto { flex: 1 1 30rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .hero h1 { font-size: clamp(2.6rem, 6.2vw, 4.05rem); }
+  .hero__texto .eyebrow { margin: 0; font-size: clamp(.8rem, 1.4vw, .95rem); }
+  .hero__lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); max-width: 30rem; }
+  .hero .botones { margin-top: .75rem; }
+
+  .pilares { flex: 1 1 24rem; max-width: 33rem; padding: clamp(1.25rem, 2.5vw, 1.75rem); position: relative; }
+  .pilares::after { content: ""; position: absolute; top: 1.6rem; right: 1.75rem; width: .7rem; height: .7rem; background: var(--color-punto); }
+  .pilares__titulo { font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 1rem; color: var(--color-texto); }
+  .pilares ol { display: flex; flex-direction: column; gap: 1rem; }
+  .pilares li {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    min-height: 3.6rem; padding: .8rem 1.2rem;
+    background: var(--banda-tarjeta); color: var(--banda-tarjeta-texto);
+    font-weight: 600; font-size: .95rem;
+    transition: background-color .25s, color .25s;
+  }
+  .pilares li.destacado { background: var(--marca-rosa); color: var(--marca-tinta); }
+  :root[data-modo="contraste"] .pilares li { border: var(--borde-ancho) solid var(--marca-blanco); }
+  :root[data-modo="contraste"] .pilares li.destacado { background: var(--marca-blanco); color: var(--marca-tinta); }
+  .pilares__n { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Servicios ---------- */
+  .encabezado { max-width: 34ch; margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+  .servicios { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .servicio {
+    flex: 1 1 14rem; display: flex; flex-direction: column; gap: .75rem;
+    padding: 1.75rem 1.5rem 2rem; border: 1px solid var(--color-borde);
+    transition: border-color .25s, background-color .25s;
+  }
+  .servicio:hover { border-color: var(--color-texto); background: var(--color-fondo-alterno); }
+  .servicio__punto { width: .7rem; height: .7rem; background: var(--color-acento); margin-bottom: .75rem; }
+  .servicio h3 { font-size: 1.12rem; letter-spacing: -0.02em; line-height: 1.25; }
+  .servicio p { color: var(--color-texto-suave); font-size: .92rem; line-height: 1.55; }
+  :root[data-modo="contraste"] .servicio { border-width: var(--borde-ancho); }
+
+  /* ---------- Industrias ---------- */
+  .industrias__texto { max-width: 40rem; margin: 1.25rem 0 2.25rem; color: var(--color-texto); }
+  .chips { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .chips li { padding: .55rem 1.05rem; background: var(--color-chip); color: var(--color-chip-texto); font-size: .85rem; font-weight: 600; }
+  .chips .chips__mas { background: var(--color-cta-fondo); color: var(--color-cta-texto); }
+  :root[data-modo="contraste"] .chips li { border: var(--borde-ancho) solid var(--color-borde); }
+
+  /* ---------- Proceso ---------- */
+  .proceso { background: var(--color-fondo-alterno); }
+  .pasos { display: flex; flex-wrap: wrap; gap: 2rem clamp(1.5rem, 3vw, 2.5rem); }
+  .pasos li { flex: 1 1 13rem; display: flex; flex-direction: column; gap: .6rem; }
+  .pasos__n { font-size: clamp(2.4rem, 4.5vw, 3rem); font-weight: 800; letter-spacing: -0.04em; color: var(--color-acento); line-height: 1; margin-bottom: 1rem; }
+  .pasos h3 { font-size: 1.1rem; color: var(--color-texto); letter-spacing: -0.01em; }
+  .pasos p { color: var(--color-texto-suave); font-size: .95rem; }
+
+  /* ---------- Cierre ---------- */
+  .cierre { padding-block: clamp(4rem, 9vw, 6.5rem); }
+  .cierre__fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2rem; }
+  .cierre h2 { max-width: 20ch; }
+  .cierre__correo {
+    padding: 1rem 1.5rem; background: var(--marca-rosa); color: var(--marca-tinta); font-weight: 700;
+    --color-pendiente: var(--marca-tinta);
+  }
+  .cierre__correo :global(a) { color: inherit; }
+  :root[data-modo="contraste"] .cierre__correo { background: var(--marca-blanco); }
+
+  /* ---------- Pie ---------- */
+  .pie { padding-block: 2rem; font-size: .85rem; }
+  .pie__fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  .pie a { color: inherit; }
+</style>

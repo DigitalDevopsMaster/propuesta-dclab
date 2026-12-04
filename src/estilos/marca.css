@@ -1,0 +1,27 @@
+/* ============================================================
+   MARCA · DC.Lab
+   ÚNICO archivo con valores hexadecimales del proyecto.
+   Tomados del documento de requerimientos (PDF «Página web»).
+   Si cambian, los 3 temas y los 3 modos se recalculan solos.
+   ============================================================ */
+:root {
+  --marca-tinta:  #0A090E;
+  --marca-crema:  #FCF5EF;
+  --marca-blanco: #FEFEFE;
+  --marca-azul:   #1F38AF;
+  --marca-rosa:   #FE6EB4;
+
+  --fuente: "Sora Variable", "Sora Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+}
+
+/* Fuente de respaldo con métricas ajustadas a Sora: evita saltos de
+   diseño (CLS) mientras carga la fuente. */
+@font-face {
+  font-family: "Sora Fallback";
+  src: local("Arial");
+  size-adjust: 112%;
+  ascent-override: 89%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}

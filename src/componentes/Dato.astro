@@ -1,0 +1,18 @@
+---
+/* Muestra un dato de la empresa o, si falta, su marcador pendiente. */
+import { DATOS, type ClaveDato } from "../i18n/datos";
+import type { Idioma } from "../i18n/idiomas";
+import { useT } from "../i18n/ui";
+
+interface Props { clave: ClaveDato; l: Idioma; enlace?: boolean }
+const { clave, l, enlace = false } = Astro.props;
+const d = DATOS[clave];
+const t = useT(l);
+const href =
+  !enlace || !d.valor ? null :
+  clave === "correo" ? `mailto:${d.valor}` :
+  clave === "telefono" ? `tel:${d.valor.replace(/[^\d+]/g, "")}` : d.valor;
+---
+{d.valor == null
+  ? <span class="pendiente" title={t("ui.pendiente")}>{d.marcador[l]}</span>
+  : href ? <a href={href}>{d.valor}</a> : <>{d.valor}</>}

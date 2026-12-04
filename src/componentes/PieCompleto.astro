@@ -1,0 +1,63 @@
+---
+/* Pie de página completo (temas Laboratorio y Estudio):
+   marca, navegación, contacto, idiomas y aviso legal. */
+import Logo from "./Logo.astro";
+import Icono from "./Icono.astro";
+import Dato from "./Dato.astro";
+import { EMPRESA, DATOS } from "../i18n/datos";
+import { IDIOMAS, NOMBRE_IDIOMA, tr, type Idioma } from "../i18n/idiomas";
+import { useT, type ClaveUI } from "../i18n/ui";
+
+interface Props { l: Idioma; rutas: Record<Idioma, string>; enlaces: { href: string; clave: ClaveUI }[]; class?: string }
+const { l, rutas, enlaces, class: clase } = Astro.props;
+const t = useT(l);
+const anio = new Date().getFullYear();
+---
+<footer class:list={["pie-completo zona-invertida", clase]}>
+  <div class="contenedor">
+    <div class="pie-completo__fila">
+      <div class="pie-completo__marca">
+        <Logo />
+        <p>{t("hero.texto")}</p>
+      </div>
+      <nav aria-labelledby="pie-nav">
+        <h2 id="pie-nav">{t("nav.principal")}</h2>
+        <ul role="list">{enlaces.map((e) => <li><a href={e.href}>{t(e.clave)}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>{t("nav.contacto")}</h2>
+        <ul role="list" class="pie-completo__contacto">
+          <li><Icono nombre="correo" /><Dato clave="correo" l={l} enlace /></li>
+          <li><Icono nombre="telefono" /><Dato clave="telefono" l={l} enlace /></li>
+          <li><Icono nombre="pin" /><Dato clave="ciudad" l={l} /></li>
+          <li><Icono nombre="linkedin" />{DATOS.linkedin.valor
+            ? <a href={DATOS.linkedin.valor} rel="me noopener" target="_blank">LinkedIn <span class="sr-only">{t("ui.nueva")}</span></a>
+            : <Dato clave="linkedin" l={l} />}</li>
+        </ul>
+      </div>
+      <div>
+        <h2>{t("ui.idioma")}</h2>
+        <ul role="list">
+          {IDIOMAS.map((x) => <li><a href={rutas[x]} hreflang={x} lang={x} aria-current={x === l ? "true" : undefined}>{NOMBRE_IDIOMA[x].largo}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <p class="pie-completo__legal">© {anio} {EMPRESA.nombre}. {tr(EMPRESA.lema, l)}</p>
+  </div>
+</footer>
+
+<style>
+  .pie-completo { padding-block: clamp(3.5rem, 7vw, 5rem) 2rem; font-size: .92rem; }
+  .pie-completo__fila { display: flex; flex-wrap: wrap; gap: 2.5rem clamp(2rem, 5vw, 4rem); }
+  .pie-completo__fila > * { flex: 1 1 10rem; }
+  .pie-completo__marca { flex: 2 1 18rem; display: flex; flex-direction: column; gap: 1rem; }
+  .pie-completo__marca p { color: var(--color-texto-suave); max-width: 26rem; }
+  .pie-completo h2 { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: var(--color-acento); margin-bottom: 1rem; font-weight: 600; }
+  .pie-completo ul { display: flex; flex-direction: column; gap: .35rem; }
+  .pie-completo a { color: var(--color-texto); text-decoration: none; display: inline-flex; min-height: 2rem; align-items: center; }
+  .pie-completo a:hover { text-decoration: underline; }
+  .pie-completo a[aria-current="true"] { font-weight: 700; }
+  .pie-completo__contacto li { display: flex; align-items: center; gap: .6rem; min-height: 2rem; }
+  .pie-completo__contacto .icono { color: var(--color-acento); width: 1.05rem; height: 1.05rem; }
+  .pie-completo__legal { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--color-borde-suave); color: var(--color-texto-suave); font-size: .82rem; }
+</style>
